@@ -2,7 +2,7 @@
     <AppLayout title="New Imagen">
         <template #header>
             <h1 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                Nueva Imagen por URL (Only danbooru)  
+                Nueva Imagen por URL (Only danbooru)
             </h1>
         </template>
 
@@ -12,7 +12,7 @@
                 <input id="url_search" v-model="form.url_search" @change="processUrl" />
 
 
-                
+
 
             </form>
 
@@ -20,25 +20,26 @@
 
         <div class="py-12 col ">
             <div v-if="images.length" class="  grid   max-w-7xl mx-auto ">
-                <input type="checkbox"   /> select All no terminado
+                <input type="checkbox" /> select All no terminado
                 <table class="table-auto w-full  ">
                     <thead>
                         <tr>
-                            <th class="dark:text-white px-4 py-2 id-table">ID</th>
+
                             <th class="dark:text-white px-4 py-2"> Private/18</th>
                             <th class="dark:text-white px-4 py-2">size</th>
                             <th class="dark:text-white px-4 py-2 id-table">Tamaños </th>
                             <th class="dark:text-white px-4 py-2">Similares</th>
-                            <th class="dark:text-white px-4 py-2"><div>Otra</div> version</th>
+                            <th class="dark:text-white px-4 py-2">
+                                <div>Otra</div> version
+                            </th>
                             <th class="dark:text-white px-4 py-2">Image</th>
                             <th class="dark:text-white px-4 py-2">Upload</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr v-for="image in images" :key="image.id" :class="{ 'bg-green-900': image.exists }">
-                            
-                            <td class="dark:text-white font-bold border px-4 py-2 id-table"><a target="_blank"
-                                    :href="'https://danbooru.donmai.us/posts/' + image.id">{{ image.id }} </a></td>
+
+
                             <td class=" font-bold border px-4 py-2">
                                 <div class="dark:text-white">
                                     <input type="checkbox" :value="image.private" v-model="image.private"
@@ -55,7 +56,7 @@
                                         class=" ml-2 text-sm font-medium text-white">18</label>
 
 
-                                        
+
                                 </div>
 
                                 <div>
@@ -67,12 +68,8 @@
 
                                 <div>
                                     <div class="dark:text-black ">
-                                        <v-select 
-                                        multiple 
-                                        v-model="image.extra_tags" 
-                                        @search="onSearch"
-                                        :reduce="tag => tag.value" 
-                                            label="label" :options="searchResults"
+                                        <v-select multiple v-model="image.extra_tags" @search="onSearch"
+                                            :reduce="tag => tag.value" label="label" :options="searchResults"
                                             placeholder="Etiquetas">
                                         </v-select>
 
@@ -82,10 +79,13 @@
 
 
                             <td class="dark:text-white font-bold border px-4 py-2"> {{ formatFileSize(image.file_size)
-                                }} <div class="size-not-table">{{ image.media_asset.image_width }}x{{ image.media_asset.image_height }}</div></td>
+                            }} <div class="size-not-table">{{ image.media_asset.image_width }}x{{
+                                    image.media_asset.image_height }}</div>
+                            </td>
                             <td class="dark:text-white font-bold border px-4 py-2 id-table">
                                 {{ image.media_asset.image_width }}x{{ image.media_asset.image_height }} </td>
-                            <td class="dark:text-white font-bold border px-4 py-2" :class="{ 'bg-blue-400': image.similar_count > 0 & !image.exists }">
+                            <td class="dark:text-white font-bold border px-4 py-2"
+                                :class="{ 'bg-blue-400': image.similar_count > 0 & !image.exists }">
                                 <a target="_blank" :href="route('images.uniqHash', image.imagen_hash)">
                                     {{ image.similar_count }}
                                 </a>
@@ -97,10 +97,10 @@
 
                                     {{ image.has_children || !!image.parent_id }} </a>
                             </td>
-                            <td class="border px-4 py-2  tooltip " :class="{ 'bg-red-800': image.is_deleted }" >
-                                <div class=""> 
-                                    <span class="tooltiptext overflow-scroll" >
-                                        <h6 class="uppercase">etiquetas  </h6>
+                            <td class="border px-4 py-2  tooltip " :class="{ 'bg-red-800': image.is_deleted }">
+                                <div class="">
+                                    <span class="tooltiptext overflow-scroll">
+                                        <h6 class="uppercase">etiquetas </h6>
                                         <div class="dark:bg-gray-400 bg-white text-black">
                                             <div class="artist"> {{ image.tag_string_artist }} </div>
                                             <div class="copyright">{{ image.tag_string_copyright }}</div>
@@ -112,26 +112,34 @@
                                 </div>
 
 
-                                <a :href="image.file_url" data-fancybox="gallery" loop>
+                                <a :href="image.file_url" target='_blank'>
                                     <img :src="image.large_file_url" alt="Image" class="w-80   object-cover" />
                                 </a>
-                              <!----  <pre>
+                                <!----  <pre>
                                 {{image }}</pre> -->
                             </td>
-                            <td class="dark:text-white font-bold border px-4 py-2"> <input type="checkbox"
+                            <td class="dark:text-white font-bold border px-4 py-2" :class="{
+                                'bg-blue-200 dark:bg-blue-800': form.selectedImages.includes(image)
+                            }">
+                                <input type="checkbox" :id="`image${image.id}`" :name="`image${image.id}`"
                                     :disabled="image.exists" :value="image" v-model="form.selectedImages">
+
+                                <label :for="`image${image.id}`">
+                                    Seleccionarlo
+                                </label>
 
                             </td>
                         </tr>
                     </tbody>
                 </table>
                 <div class="text-center">
-                <button @click="uploadSelected" class="mt-4 p-2 bg-blue-500 text-white   ">Submit</button>
+                    <button @click="uploadSelected" class="mt-4 p-2 bg-blue-500 text-white   ">Submit</button>
                 </div>
-                
+
             </div>
-            <div class="border-blue-800 border-solid border-4 bg-black text-white    right-10 mr-10  bottom-10 rounded-lg p-2 sticky w-20">
-                {{form.selectedImages.length}} /{{images.filter(image => !image.exists).length}}/{{images.length }}
+            <div
+                class="border-blue-800 border-solid border-4 bg-black text-white    right-10 mr-10  bottom-10 rounded-lg p-2 sticky w-20">
+                {{ form.selectedImages.length }} /{{images.filter(image => !image.exists).length}}/{{ images.length }}
             </div>
         </div>
 
@@ -175,11 +183,11 @@ const searchUrl = () => {
 
 const uploadSelected = () => {
 
-    form.post('/upload-url',{ 
+    form.post('/upload-url', {
         selectedImages: form.selectedImages,
         onSuccess: () => {
             form.reset()
-        } 
+        }
     });
 
 };
@@ -271,9 +279,9 @@ export default {
 
                     // Almacenar los resultados de búsqueda en searchResults
                     this.searchResults = [
-                        ...this.searchResults, 
+                        ...this.searchResults,
                         ...uniqueNewTags
-                    
+
                     ];
                 })
                 .catch((error) => {
@@ -288,10 +296,9 @@ export default {
 </script>
 
 <style scoped>
-
-.size-not-table{
-        display: none;
-    }
+.size-not-table {
+    display: none;
+}
 
 
 @media only screen and (max-width: 820px) {
@@ -304,7 +311,7 @@ export default {
     }
 
 
-    .size-not-table{
+    .size-not-table {
         display: block;
     }
 
