@@ -129,6 +129,11 @@ Route::resource('/videos',VideoPostController::class)->middleware('auth');
 Route::resource('/tags',TagController::class)->middleware('auth');
 Route::resource('/artist',ArtistController::class)->middleware('auth');
 
+Route::post(
+    '/tags/{tag}/refresh-danbooru',
+    [TagController::class, 'refreshDanbooru']
+)->middleware('auth')->name('tags.refreshDanbooru');
+
 Route::post('/add-artist-favorite/{id}',[ArtistController::class,'addFavorite'])->name('artist.addFavorite');
 
 Route::post('/add-modelo-favorite/{id}',[ModeloController::class,'addFavorite'])->name('modelo.addFavorite');
