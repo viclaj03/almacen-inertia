@@ -112,7 +112,7 @@
                                 </div>
 
 
-                                <a :href="image.file_url" target='_blank'>
+                                <a :href="image.file_url" data-fancybox="gallery" loop>
                                     <img :src="image.large_file_url" alt="Image" class="w-80   object-cover" />
                                 </a>
                                 <!----  <pre>
