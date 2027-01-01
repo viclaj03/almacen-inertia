@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ImagePostRequest;
 use App\Models\ImagePost;
-use App\Models\ImageScan;//nuevo
+use App\Models\ImageScan; //nuevo
 use App\Models\Tag;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -37,7 +37,7 @@ class ImagePostController extends Controller
     public function index(Request $request)
     {
 
-        
+
 
 
         $num = $request->num ?? 10;
@@ -47,15 +47,13 @@ class ImagePostController extends Controller
         //dd(ImagePost::first());
 
         if ($user) {
-            $images = ImagePost::select('id','name','imagen','pegi_18','private','light_version_imagen','secondary_tags')->where(function ($query) use ($user) {
+            $images = ImagePost::select('id', 'name', 'imagen', 'pegi_18', 'private', 'light_version_imagen', 'secondary_tags')->where(function ($query) use ($user) {
                 $query->where(function ($subQuery) use ($user) {
                     $subQuery->where('private', 0)
                         ->orWhere('user_post', $user->id);
-
-                })->
-                    whereDoesntHave('tags', function ($q) {
-                        $q->where('tag_id', 16);
-                    })->where('secondary_tags', 'not like', '%real_image%');
+                })->whereDoesntHave('tags', function ($q) {
+                    $q->where('tag_id', 16);
+                })->where('secondary_tags', 'not like', '%real_image%');
 
                 if (!$user->pegi_18) {
                     $query->where('pegi_18', false);
@@ -71,7 +69,7 @@ class ImagePostController extends Controller
                 ->paginate($num);
         }
 
-       
+
 
 
         if ($user) {
@@ -84,7 +82,7 @@ class ImagePostController extends Controller
 
         // dd($images);
 
-        return Inertia::render('images/ImagesList', compact('images', ));
+        return Inertia::render('images/ImagesList', compact('images',));
     }
 
     /**
@@ -101,7 +99,7 @@ class ImagePostController extends Controller
      */
     public function store(ImagePostRequest $request)
     {
-        
+
         $image = new ImagePost();
 
         $imagen = $request->image;
@@ -113,9 +111,9 @@ class ImagePostController extends Controller
             $videoPath = $imagen->path();
 
             $ffmpeg = FFMpeg::create([
-                'ffmpeg.binaries' => env('FFMPEG_BINARIES') .'ffmpeg.exe',
+                'ffmpeg.binaries' => env('FFMPEG_BINARIES') . 'ffmpeg.exe',
                 // Ruta a ffmpeg en tu sistema
-                'ffprobe.binaries' => ENV('FFMPEG_BINARIES') .'ffprobe.exe',
+                'ffprobe.binaries' => ENV('FFMPEG_BINARIES') . 'ffprobe.exe',
                 // Ruta a ffprobe en tu sistema
                 'timeout' => 3600,
                 'ffmpeg.threads' => 12,
@@ -140,7 +138,6 @@ class ImagePostController extends Controller
 
             // Asigna la ubicación de la imagen generada al modelo ImagePost
             $image->light_version_imagen = $lightVersionPath;
-
         }
 
         if (in_array($extension, $extensionesVideo)) {
@@ -163,14 +160,14 @@ class ImagePostController extends Controller
         // Crear la subcarpeta con el formato año/mes
         $currentDatePath = date('Y/m'); // Ejemplo: '2024/08'
 
-        
+
 
         // Guardar el post en la subcarpeta
         $postPath = $currentDatePath . '/' . $nombreImagen;
 
-        
 
-        
+
+
 
 
 
@@ -226,7 +223,6 @@ class ImagePostController extends Controller
                 }
 
                 Tag::orderAndCountTags($image->secondary_tags);
-
             }
         } elseif ($request->tags_strings) {
             $image->secondary_tags = Tag::orderAndCountTags($request->tags_strings);
@@ -238,7 +234,7 @@ class ImagePostController extends Controller
         $image->new_position = true;
         $image->save();
 
-        Storage::disk('public')->putFileAs('imagesPost/'. $currentDatePath, $imagen, $nombreImagen);
+        Storage::disk('public')->putFileAs('imagesPost/' . $currentDatePath, $imagen, $nombreImagen);
 
         //crear version ligera
         $lightVersionFilename = uniqid() . '_light.' . $extension;
@@ -275,8 +271,8 @@ class ImagePostController extends Controller
     public function show(ImagePost $image)
     {
 
-        
-        
+
+
 
         $user = Auth::user();
         if ($image->private) {
@@ -336,7 +332,6 @@ class ImagePostController extends Controller
 
             if ($tagSearch === null) {
                 $tag_string_unknow[] = $tag;
-
             } elseif ($tagSearch->category === 0) {
                 $tag_string_general[] = $tagSearch;
             } elseif ($tagSearch->category === 1) {
@@ -358,12 +353,9 @@ class ImagePostController extends Controller
                 $tagSearch->isFavorite = $user ? $user->favoriteModels->contains($tagSearch->model->id) : false;
 
                 $tagSearch->modelo_id = $tagSearch->model->id;
-                
+
                 $tag_string_modelo[] = $tagSearch;
-
-
             }
-
         }
 
 
@@ -389,7 +381,6 @@ class ImagePostController extends Controller
                 'tag_string_modelo'
             )
         );
-
     }
 
     /**
@@ -408,14 +399,10 @@ class ImagePostController extends Controller
                 'value' => $tag->id,
                 'label' => $tag->name,
             ];
-
         }
 
 
         return Inertia::render('images/FormImage', compact('image', 'tag_list'));
-
-
-
     }
 
     /**
@@ -453,9 +440,6 @@ class ImagePostController extends Controller
                     if (!$image->original_url) {
                         $image->original_url = $datos['source'];
                     }
-
-
-
                 }
             }
         } elseif ($request->tags_strings) {
@@ -476,7 +460,6 @@ class ImagePostController extends Controller
         }
 
         return to_route('images.show', $image);
-
     }
 
     /**
@@ -484,7 +467,7 @@ class ImagePostController extends Controller
      */
     public function destroy(string $id)
     {
-        
+
 
         $image = ImagePost::findorFail($id);
         if ($image->user_post != null && $image->user_post != Auth::user()->id) {
@@ -497,7 +480,6 @@ class ImagePostController extends Controller
         Storage::disk('public')->delete('light_versions/' . $image->light_version_imagen);
 
         $image->delete();
-
     }
 
 
@@ -521,10 +503,7 @@ class ImagePostController extends Controller
                 $subQuery->where('private', 0);
                 if ($user)
                     $subQuery->orWhere('user_post', $user->id);
-
             });
-
-
         });
 
         if ($tag_id) {
@@ -583,14 +562,11 @@ class ImagePostController extends Controller
 
             foreach ($tags2 as $tag) {
                 //provisional
-                if ($tag == 'fav'){
+                if ($tag == 'fav') {
                     $imagenesSearch->whereHas('favoritedBy', function ($query) {
                         $query->where('user_id', Auth::id());  // Filtrar por el ID del usuario autenticado
                     });
-                }
-
-
-                else if (strpos($tag, '-') === 0) {
+                } else if (strpos($tag, '-') === 0) {
                     $tag = strtolower(substr($tag, 1));
 
                     // Excluir términos negativos
@@ -608,7 +584,6 @@ class ImagePostController extends Controller
                             ->orWhereRaw('LOWER(secondary_tags) LIKE ?', [$tag . ' %']);
                     });
                 }
-
             }
         }
 
@@ -617,7 +592,7 @@ class ImagePostController extends Controller
 
 
 
-        
+
         $images = $imagenesSearch->latest()->paginate($num);
         $images->withQueryString();
 
@@ -626,7 +601,7 @@ class ImagePostController extends Controller
                 $image->isFavorited = $user->favoriteImages->contains($image->id);
             }
         }
- 
+
 
         return Inertia::render('images/ImagesList', compact('images', 'tags', 'tags_disable', 'num', 'tags_strings'));
     }
@@ -637,12 +612,12 @@ class ImagePostController extends Controller
         $threshold = 7; //normalmente 5  Umbral de similitud, ajusta según tus necesidades
 
         $images = ImagePost::select('*')
-        ->selectRaw("BIT_COUNT(CONV(imagen_hash, 16, 10) ^ CONV('$request->imagenHash', 16, 10)) AS similarity")
-        ->whereRaw("BIT_COUNT(CONV(imagen_hash, 16, 10) ^ CONV('$request->imagenHash', 16, 10)) <= $threshold")
-        ->orderBy('similarity', 'asc')
-        ->paginate(25);
+            ->selectRaw("BIT_COUNT(CONV(imagen_hash, 16, 10) ^ CONV('$request->imagenHash', 16, 10)) AS similarity")
+            ->whereRaw("BIT_COUNT(CONV(imagen_hash, 16, 10) ^ CONV('$request->imagenHash', 16, 10)) <= $threshold")
+            ->orderBy('similarity', 'asc')
+            ->paginate(25);
 
-        
+
 
         if (Auth::user()) {
             foreach ($images as $image) {
@@ -652,16 +627,15 @@ class ImagePostController extends Controller
 
 
         return Inertia::render('images/ImagesList', compact('images'));
-
     }
 
 
     public function addFavorite(Request $request)
     {
-        
-        if($request->header('referer'));
+
+        if ($request->header('referer'));
         $image = ImagePost::findOrFail($request->id);
-        
+
 
         if ($image->isFavoritedByUser()) {
             //dd($image->favoritedBy->where('user_id',Auth::user()->id));
@@ -678,28 +652,27 @@ class ImagePostController extends Controller
 
         if (preg_match($pattern, $referer)) {
             dd('recarga la zona');
-    
-        } 
+        }
 
-        
-        
-       // return to_route('images.show', $image->id);
+
+
+        // return to_route('images.show', $image->id);
 
     }
 
 
 
 
-    public function newAddFavorite(Request $request){
+    public function newAddFavorite(Request $request)
+    {
 
         $image = ImagePost::findOrFail($request->id);
 
-        
+
         if ($image->isFavoritedByUser()) {
             $image->favoritedBy()->detach(Auth::user()->id);
             $isFavorited = false;
             $message = 'Image unfavorited successfully';
-        
         } else {
             $image->favoritedBy()->attach(Auth::user()->id);
             $isFavorited = true;
@@ -724,16 +697,15 @@ class ImagePostController extends Controller
         }
 
         return Inertia::render('images/ImagesList', compact('images'));
-
     }
 
     //only danbooru
     public function seeByUrl(Request $request)
     {
-        
+
         ini_set('memory_limit', '2G');
 
-        
+
         $extensionesVideo = ['mp4', 'avi', 'mov', 'mkv', 'flv', 'wmv', 'webm'];
         //controlar pixel hash
         $threshold = 7; //normalmente 5  Umbral de similitud, ajusta según tus necesidades
@@ -759,12 +731,10 @@ class ImagePostController extends Controller
 
             try {
                 $response = Http::get($url_json);
-
             } catch (\Throwable $th) {
 
                 echo '<img class="" src="/storage/imagesPost/' . ImagePost::where('secondary_tags', 'like', '% 404 %')->inRandomOrder()->first()->imagen . '" alt="kisaki blue archive drawn by oshage osyage921  1cb0d5535665f6de3f9c053ccfac4ffa" width="500" height="600">';
                 dd('¿hago un request form?', 'url no valida 🥵');
-
             }
 
 
@@ -772,16 +742,16 @@ class ImagePostController extends Controller
             if ($response->successful()) {
                 $images = $response->json();
                 foreach ($images as &$image) {
-                    
+
 
                     $imagePost = ImagePost::where('danbooru_url', 'https://danbooru.donmai.us/posts/' . $image['id'])->first();
                     $imagePost ? $image['exists'] = true : $image['exists'] = false;
 
-                    if($image['rating'] == 'e' || $image['rating'] == 'q' ){
+                    if ($image['rating'] == 'e' || $image['rating'] == 'q') {
                         $image['pegi_18'] = true;
                         $image['private'] = true;
-                    }else {
-                        if( $image['rating'] == 's' )
+                    } else {
+                        if ($image['rating'] == 's')
                             $image['pegi_18'] = true;
                         else
                             $image['pegi_18'] = false;
@@ -789,16 +759,15 @@ class ImagePostController extends Controller
                         $image['private'] = false;
                     }
 
-                    if ($image['exists']){
-                        
-                    
+                    if ($image['exists']) {
+
+
                         $image['favorite'] = $imagePost->isFavoritedByUser();
-                        $image['pegi_18'] = (boolean) $imagePost->pegi_18;
-                        $image['private'] = (boolean) $imagePost->private;
-                    }
-                    else
+                        $image['pegi_18'] = (bool) $imagePost->pegi_18;
+                        $image['private'] = (bool) $imagePost->private;
+                    } else
                         $image['favorite'] = false;
-                    
+
 
                     $image['extra_tags'] = [];
 
@@ -806,21 +775,22 @@ class ImagePostController extends Controller
 
 
                         $scan = ImageScan::where('source', 'danbooru')
-                        ->where('source_id', $image['id'])
-                        ->first();
+                            ->where('source_id', $image['id'])
+                            ->first();
 
 
 
 
-                        if ($scan){
+                        if ($scan) {
 
-                            $similarImages = ImagePost::whereRaw("BIT_COUNT(CONV(imagen_hash, 16, 10) ^ CONV('$scan->image_hash;ash', 16, 10)) <= $threshold")
-                            ->get();
+                            $image['similar_count'] = ImagePost::whereRaw('BIT_COUNT(CONV(imagen_hash, 16, 10) ^ CONV(?, 16, 10)) <= ?',
+                                [$scan->image_hash, $threshold]
+                            )->count();
 
                             $image['imagen_hash'] = $scan->image_hash;
-                            $image['similar_count'] = $similarImages->count();
+                            //$image['similar_count'] = $similarImages->count();
                         } else {
-                
+
                             try {
                                 $imagen_hash = Http::get($image['file_url'])->body();
 
@@ -831,46 +801,35 @@ class ImagePostController extends Controller
 
 
                                 $imagenHash = $hasher->hash($imagen_hash);
-                       
+
                                 $similarImages = ImagePost::whereRaw("BIT_COUNT(CONV(imagen_hash, 16, 10) ^ CONV('$imagenHash', 16, 10)) <= $threshold")
-                                ->get();
+                                    ->get();
                                 $image['imagen_hash'] = $imagenHash;
                                 $image['similar_count'] = $similarImages->count();
 
-                                 
+
                                 ImageScan::create([
                                     'source' => 'danbooru',
                                     'source_id' => $image['id'],
                                     'file_url' => $image['file_url'],
                                     'image_hash' => $imagenHash,
                                 ]);
-
-                               
-
                             } catch (\Throwable $th) {
 
                                 $image['imagen_hash'] = '';
                                 $image['similar_count'] = 'no tiene';
-                                
                             }
                         }
-
                     } else {
-                        
-                        $image['imagen_hash'] = $imagePost->imagen_hash??'ERRROR';
-                        $image['similar_count'] = $imagePost->imagen_hash?'Subido':'SUBIDO PERO HAS MAL';
+
+                        $image['imagen_hash'] = $imagePost->imagen_hash ?? 'ERRROR';
+                        $image['similar_count'] = $imagePost->imagen_hash ? 'Subido' : 'SUBIDO PERO HAS MAL';
                     }
-
-
-
-
                 }
                 unset($image);
-
-
             }
         }
-        
+
 
 
         //return Inertia::render('images/FormImageUrl',compact('keyDanbooru','loginDanbooru'));
@@ -880,17 +839,26 @@ class ImagePostController extends Controller
 
     public function uploadUrl(Request $request)
     {
-        
+
         $url_danbooru = "https://danbooru.donmai.us/posts/";
         $extensionesVideo = ['mp4', 'avi', 'mov', 'mkv', 'flv', 'wmv', 'webm'];
         $keyDanbooru = env('DANBOORU_KEY');
         $loginDanbooru = env('DANBOORU_LOGIN');
 
 
+        $uploadedIds = [];
         foreach ($request->selectedImages as $imagen) {
 
-            
-            
+            if (ImagePost::where(
+                'danbooru_url',
+                $url_danbooru . $imagen['id']
+            )->exists()) {
+
+                $uploadedIds[] = $imagen['id'];
+                continue;
+            }
+
+
 
             $response = Http::get($url_danbooru . $imagen['id'] . ".json?&api_key=$keyDanbooru&login=$loginDanbooru");
 
@@ -908,13 +876,13 @@ class ImagePostController extends Controller
                 Tag::newTagCharacters($imageData['tag_string_character']);
                 Tag::newTagCopyright($imageData['tag_string_copyright']);
 
-            
-                
+
+
                 $image = new ImagePost();
                 $image->name = 'Subido por url'; // Deja en blanco de momento
-                if (strlen($imageData['source']) > 255){
+                if (strlen($imageData['source']) > 255) {
                     $image->original_url = 'URL MUY LARGA';
-                }else{
+                } else {
                     $image->original_url = $imageData['source'] ?? '';
                 }
 
@@ -922,19 +890,19 @@ class ImagePostController extends Controller
                 // Crear la subcarpeta con el formato año/mes
                 $currentDatePath = date('Y/m'); // Ejemplo: '2024/08'
 
-        
+
 
                 // Guardar el post en la subcarpeta
                 $postPath = $currentDatePath . '/' . $nombreImagen;
-                
+
 
 
 
 
                 $image->danbooru_url = $url_danbooru . $imageData['id'];
                 $image->user_post = Auth::user()->id;
-                $image->pegi_18 = $imagen['pegi_18']; 
-                $image->private =  $imagen['private']; 
+                $image->pegi_18 = $imagen['pegi_18'];
+                $image->private =  $imagen['private'];
                 $image->imagen = $postPath;
                 $image->file_ext = $extension;
                 $image->md5_hash = $imageData['md5'];
@@ -953,10 +921,10 @@ class ImagePostController extends Controller
                 $image->new_position = true;
                 $image->save();
 
-                
+
                 Storage::disk('public')->put('imagesPost/' . $postPath, $imageContent);
 
- 
+
                 //crear version ligera
 
                 if (!in_array($extension, $extensionesVideo)) {
@@ -975,25 +943,23 @@ class ImagePostController extends Controller
                 }
 
 
-                
+
                 foreach ($imagen['extra_tags'] as $tag) {
-                        $image->tags()->attach($tag);
+                    $image->tags()->attach($tag);
                 }
 
-                   
-               if($imagen['favorite']){
-                $image->favoritedBy()->attach(Auth::user()->id);
-               } 
 
+                if ($imagen['favorite']) {
+                    $image->favoritedBy()->attach(Auth::user()->id);
+                }
+
+                $uploadedIds[] = $imagen['id'];
             }
-
         }
         //$imageIds = collect($request->selectedImages)->pluck('id');
 
-        dd('fin');
-
+        return response()->json([
+            'uploadedIds' => $uploadedIds
+        ]);
     }
-
-
-
 }

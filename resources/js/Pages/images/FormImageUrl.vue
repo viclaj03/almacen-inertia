@@ -20,7 +20,8 @@
 
         <div class="py-12 col ">
             <div v-if="images.length" class="  grid   max-w-7xl mx-auto ">
-                <input type="checkbox" /> select All no terminado
+                <input type="checkbox" @change="selectAll" :disabled="loading" />
+                Select All
                 <table class="table-auto w-full  ">
                     <thead>
                         <tr>
@@ -80,7 +81,7 @@
 
                             <td class="dark:text-white font-bold border px-4 py-2"> {{ formatFileSize(image.file_size)
                             }} <div class="size-not-table">{{ image.media_asset.image_width }}x{{
-                                    image.media_asset.image_height }}</div>
+                                image.media_asset.image_height }}</div>
                             </td>
                             <td class="dark:text-white font-bold border px-4 py-2 id-table">
                                 {{ image.media_asset.image_width }}x{{ image.media_asset.image_height }} </td>
@@ -133,13 +134,21 @@
                     </tbody>
                 </table>
                 <div class="text-center">
-                    <button @click="uploadSelected" class="mt-4 p-2 bg-blue-500 text-white   ">Submit</button>
+
+                    <button @click="uploadSelected" :disabled="loading || !form.selectedImages.length" class="mt-4 p-2 bg-blue-500 text-white
+           disabled:opacity-50 disabled:cursor-not-allowed">
+                        {{ loading ? 'Subiendo...' : 'subir' }}
+                    </button>
+
+                    <div v-if="error" class="text-red-500 mt-2">
+                        {{ error }}
+                    </div>
                 </div>
 
             </div>
             <div
                 class="border-blue-800 border-solid border-4 bg-black text-white    right-10 mr-10  bottom-10 rounded-lg p-2 sticky w-20">
-                {{ form.selectedImages.length }} /{{images.filter(image => !image.exists).length}}/{{ images.length }}
+                {{ form.selectedImages.length }} /{{ images.filter(image => !image.exists).length }}/{{ images.length }}
             </div>
         </div>
 
@@ -148,7 +157,7 @@
 
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
@@ -159,7 +168,10 @@ import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import { Toolbar } from "@fancyapps/ui/dist/panzoom/panzoom.toolbar.esm.js";
 import "@fancyapps/ui/dist/panzoom/panzoom.toolbar.css";
 
-const { images, url_search } = defineProps(['images', 'url_search']);
+const props = defineProps(['images', 'url_search']);
+
+const images = ref(props.images.map(image => ({ ...image })));
+const url_search = props.url_search;
 
 const form = useForm({
     url_search: url_search ?? '',
@@ -171,6 +183,10 @@ const loading = ref(false);
 const error = ref(null);
 
 
+watch(() => props.images, (newImages) => {
+    images.value = newImages.map(image => ({ ...image }));
+    form.selectedImages = [];
+});
 
 
 
@@ -181,15 +197,59 @@ const searchUrl = () => {
 };
 
 
-const uploadSelected = () => {
+const selectAll = (event) => {
 
-    form.post('/upload-url', {
-        selectedImages: form.selectedImages,
-        onSuccess: () => {
-            form.reset()
-        }
-    });
+    form.selectedImages = event.target.checked
+        ? images.value.filter(image => !image.exists)
+        : [];
 
+};
+
+
+
+const uploadSelected = async () => {
+
+    if (loading.value || !form.selectedImages.length) {
+        return;
+    }
+
+    loading.value = true;
+    error.value = null;
+
+    try {
+
+        const { data } = await axios.post(
+            route('image.uploadUrl'),
+            {
+                selectedImages: form.selectedImages
+            }
+        );
+
+        const uploadedIds = new Set(data.uploadedIds);
+
+        images.value.forEach(image => {
+
+            if (uploadedIds.has(image.id)) {
+                image.exists = true;
+                image.similar_count = 'Subido';
+            }
+
+        });
+
+        form.selectedImages = form.selectedImages.filter(
+            image => !uploadedIds.has(image.id)
+        );
+
+    } catch (e) {
+
+        error.value = 'Error al subir las imágenes';
+        console.error(e);
+
+    } finally {
+
+        loading.value = false;
+
+    }
 };
 
 
