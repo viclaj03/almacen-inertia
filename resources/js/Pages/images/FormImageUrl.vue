@@ -158,7 +158,7 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref, watch } from 'vue';
-import { onMounted } from 'vue';
+import { onMounted,onUnmounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
@@ -270,8 +270,10 @@ function formatFileSize(size) {
 
 onMounted(() => {
     Fancybox.bind('[data-fancybox]', {
+        Hash: false,
         Toolbar: {
             enabled: true,
+            
             display: {
                 left: ["infobar"],
                 middle: [
@@ -290,6 +292,11 @@ onMounted(() => {
     });
 
 
+});
+
+onUnmounted(() => {
+    Fancybox.unbind('[data-fancybox]');
+    Fancybox.close();
 });
 
 
